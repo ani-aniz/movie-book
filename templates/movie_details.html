@@ -18,7 +18,7 @@
                         <a href="{{ url_for('movie_details', movie_id=movie.id) }}?theater_id={{ t.id }}" class="theater-card">
                             <div class="theater-name">{{ t.name }}</div>
                             <div class="theater-seats">{{ t.total_seats or '---' }} seats</div>
-                        </a>
+                        </a>git
                     {% endfor %}
                     {% if theaters|length == 0 %}
                         <p>No theatres currently showing this movie.</p>
