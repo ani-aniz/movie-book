@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+{% block title %}Add Theater - Admin{% endblock %}
+{% block content %}
+<div class="form-container" style="max-width:600px; margin:40px auto;">
+    <h2>Add Theater</h2>
+    <form method="POST" style="background: rgba(255,255,255,0.05); padding:20px; border-radius:8px;">
+        <div class="form-group">
+            <label>Name</label>
+            <input type="text" name="name" required style="width:100%; padding:8px;">
+        </div>
+        <div class="form-group">
+            <label>Total Seats</label>
+            <input type="number" name="total_seats" style="width:100%; padding:8px;">
+        </div>
+        <div style="margin-top:15px; display:flex; gap:10px;">
+            <button class="btn btn-primary" type="submit">Add Theater</button>
+            <a class="btn btn-secondary" href="{{ url_for('admin_theaters') }}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

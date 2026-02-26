@@ -1,0 +1,95 @@
+{% extends "layout.html" %}
+{% block title %}{{ movie.title }} - Details{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="movie-detail-wrap">
+        <img class="movie-poster" src="{{ movie.poster or 'https://placehold.co/300x450/111827/ff3b5c?text=' + movie.title }}" alt="{{ movie.title }}">
+        <div class="movie-meta">
+            <h2>{{ movie.title }}</h2>
+            <p class="details">{{ movie.genre }} • {{ movie.duration }} mins • {{ movie.language }}</p>
+            <p class="price">Price: ₹{{ "%.2f"|format(movie.price) }}</p>
+            <p class="release">{{ movie.release_date.strftime('%d %b %Y') if movie.release_date else '' }}</p>
+
+            {% if theaters %}
+                <!-- first step: choose theatre -->
+                <h3 style="margin-top:18px;">Choose Theater</h3>
+                <div class="theaters-grid">
+                    {% for t in theaters %}
+                        <a href="{{ url_for('movie_details', movie_id=movie.id) }}?theater_id={{ t.id }}" class="theater-card">
+                            <div class="theater-name">{{ t.name }}</div>
+                            <div class="theater-seats">{{ t.total_seats or '---' }} seats</div>
+                        </a>
+                    {% endfor %}
+                    {% if theaters|length == 0 %}
+                        <p>No theatres currently showing this movie.</p>
+                    {% endif %}
+                </div>
+            {% else %}
+                <!-- second step: showtimes for selected theatre -->
+                <h3 style="margin-top:18px;">Showtimes at {{ selected_theater.name }}</h3>
+                {% if date_list %}
+                <div class="date-bar">
+                    {% for d in date_list %}
+                        <a href="?theater_id={{ selected_theater.id }}&date={{ d.isoformat() }}" class="date-chip{% if d==selected_date %} active{% endif %}">
+                            <div class="day">{{ d.strftime('%a') }}</div>
+                            <div class="date">{{ d.strftime('%d %b') }}</div>
+                        </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="date-picker">
+                    <label for="showdate">Date:</label>
+                    <button type="button" id="prev-day" class="btn btn-light btn-sm"><i class="fa fa-chevron-left"></i></button>
+                    <input type="date" id="showdate" name="showdate" value="{{ selected_date.isoformat() }}">
+                    <button type="button" id="next-day" class="btn btn-light btn-sm"><i class="fa fa-chevron-right"></i></button>
+                </div>
+                {% endif %}
+                {% if showtimes_grouped %}
+                    {% for d in date_list %}
+                        {% set slots = showtimes_grouped.get(d, []) %}
+                        {% if slots %}
+                            <div class="date-subheader">{{ d.strftime('%d %b %Y') }}</div>
+                            <div class="showtimes-grid">
+                                {% for s in slots %}
+                                    <a href="{{ url_for('book_ticket', showtime_id=s.id) }}" class="showtime-chip">
+                                        <span class="time">{{ s.show_time.strftime('%I:%M %p') }}</span>
+                                    </a>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                {% else %}
+                    <p>No showtimes scheduled for {{ selected_date.strftime('%d %b %Y') }}.</p>
+                {% endif %}
+                <a href="{{ url_for('movie_details', movie_id=movie.id) }}" class="btn btn-secondary" style="margin-top:20px;">Choose another theater</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if not theaters %}
+<script>
+// behaviour for date picker similar to showtimes.html
+const dateInput = document.getElementById('showdate');
+if (dateInput) {
+    dateInput.addEventListener('change', () => {
+        const params = new URLSearchParams(window.location.search);
+        params.set('date', dateInput.value);
+        window.location.search = params.toString();
+    });
+}
+
+function shiftDate(delta) {
+    if (!dateInput) return;
+    const d = new Date(dateInput.value);
+    d.setDate(d.getDate() + delta);
+    dateInput.value = d.toISOString().slice(0,10);
+    dateInput.dispatchEvent(new Event('change'));
+}
+const prevBtn = document.getElementById('prev-day');
+const nextBtn = document.getElementById('next-day');
+if (prevBtn) prevBtn.addEventListener('click', () => shiftDate(-1));
+if (nextBtn) nextBtn.addEventListener('click', () => shiftDate(1));
+</script>
+{% endif %}
+{% endblock %}

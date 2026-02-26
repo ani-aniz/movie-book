@@ -1,0 +1,26 @@
+{% extends "layout.html" %}
+{% block title %}Login - MovieBook{% endblock %}
+{% block content %}
+<div class="form-container">
+    <h2><i class="fas fa-sign-in-alt"></i> Login</h2>
+    <form method="POST">
+        <div class="form-group">
+            <label><i class="fas fa-envelope"></i> Email</label>
+            <input type="email" name="email" required placeholder="Enter your email">
+        </div>
+        <div class="form-group">
+            <label><i class="fas fa-lock"></i> Password</label>
+            <input type="password" name="password" required placeholder="Enter your password">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">
+            <i class="fas fa-sign-in-alt"></i> Login
+        </button>
+    </form>
+    <p style="text-align: center; margin-top: 20px; color: #aaa;">
+        Don't have an account? <a href="{{ url_for('register') }}" style="color: #e94560;">Register here</a>
+    </p>
+    <div style="text-align: center; margin-top: 20px; padding: 15px; background: rgba(255,255,255,0.1); border-radius: 8px;">
+        <small style="color: #aaa;">Admin Login: admin@movie.com / password</small>
+    </div>
+</div>
+{% endblock %}

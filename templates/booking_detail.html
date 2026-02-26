@@ -1,0 +1,49 @@
+{% extends "layout.html" %}
+{% block title %}Booking Confirmation{% endblock %}
+{% block content %}
+<div class="container" style="max-width:960px; margin:40px auto;">
+    <div class="confirmation-banner">
+        <i class="fa fa-check-circle"></i> Booking Confirmed!
+    </div>
+    <div class="ticket">
+        <div class="ticket-left">
+            <div class="ticket-header">
+                <div class="logo">MovieBook</div>
+                <div class="ticket-id">Booking ID: <strong>{{ booking.id }}</strong></div>
+            </div>
+
+            <div class="ticket-body">
+                <h2 class="ticket-movie">{{ booking.showtime.movie.title }}</h2>
+                <div class="meta-row"><span class="meta-label">Theater</span><span class="meta-value">{{ booking.showtime.theater.name }}</span></div>
+                <div class="meta-row"><span class="meta-label">Date</span><span class="meta-value">{{ booking.showtime.show_date.strftime('%d %b %Y') if booking.showtime.show_date else '' }}</span></div>
+                <div class="meta-row"><span class="meta-label">Time</span><span class="meta-value">{{ booking.showtime.show_time.strftime('%I:%M %p') if booking.showtime.show_time else '' }}</span></div>
+                <div class="meta-row"><span class="meta-label">Seats</span><span class="meta-value">{{ booking.seats }}</span></div>
+                <div class="meta-row"><span class="meta-label">Amount Paid</span><span class="meta-value">₹{{ "%.2f"|format(booking.total_amount or 0) }}</span></div>
+            </div>
+
+            <div class="ticket-footer">
+                <small class="muted">Please carry a government ID along with this ticket. Show this QR at entry.</small>
+            </div>
+        </div>
+
+        <div class="ticket-right">
+            {% if qr_img_b64 %}
+                <div class="qr-box">
+                    <img class="qr-large" src="data:image/png;base64,{{ qr_img_b64 }}" alt="QR Code">
+                </div>
+                <a href="data:image/png;base64,{{ qr_img_b64 }}" download="ticket-{{ booking.id }}.png" class="btn btn-success">
+                    <i class="fa fa-download"></i> Save/Print QR
+                </a>
+            {% else %}
+                <div class="qr-missing">QR generation not available.</div>
+            {% endif %}
+            <div class="barcode">{{ booking.id }} • {{ booking.showtime.movie.title[:20] }}</div>
+        </div>
+    </div>
+
+    <div style="margin-top:18px; display:flex; gap:10px; justify-content:center;">
+        <a href="{{ url_for('my_bookings') }}" class="btn btn-secondary">My Bookings</a>
+        <a href="{{ url_for('index') }}" class="btn btn-primary">Home</a>
+    </div>
+</div>
+{% endblock %}

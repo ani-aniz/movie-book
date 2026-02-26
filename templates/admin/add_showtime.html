@@ -1,0 +1,37 @@
+{% extends "layout.html" %}
+{% block title %}Add Showtime - Admin{% endblock %}
+{% block content %}
+<div class="form-container" style="max-width:700px; margin:40px auto;">
+    <h2>Add Showtime</h2>
+    <form method="POST" style="background: rgba(255,255,255,0.05); padding:20px; border-radius:8px;">
+        <div class="form-group">
+            <label>Movie</label>
+            <select name="movie_id" required style="width:100%; padding:8px;">
+                {% for m in movies %}
+                <option value="{{ m.id }}">{{ m.title }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Theater</label>
+            <select name="theater_id" required style="width:100%; padding:8px;">
+                {% for t in theaters %}
+                <option value="{{ t.id }}">{{ t.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Show Date</label>
+            <input type="date" name="show_date" required style="width:100%; padding:8px;">
+        </div>
+        <div class="form-group">
+            <label>Show Time</label>
+            <input type="time" name="show_time" required style="width:100%; padding:8px;">
+        </div>
+        <div style="margin-top:15px; display:flex; gap:10px;">
+            <button class="btn btn-primary" type="submit">Add Showtime</button>
+            <a class="btn btn-secondary" href="{{ url_for('admin_index') }}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

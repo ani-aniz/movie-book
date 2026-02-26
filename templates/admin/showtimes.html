@@ -1,0 +1,42 @@
+{% extends "layout.html" %}
+{% block title %}Manage Showtimes - Admin{% endblock %}
+{% block content %}
+<div class="container" style="max-width:900px; margin:40px auto;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <h2><i class="fas fa-clock"></i> Showtimes</h2>
+        <a href="{{ url_for('add_showtime') }}" class="btn btn-primary">Add Showtime</a>
+    </div>
+
+    {% if showtimes %}
+    <table style="width:100%; border-collapse:collapse;">
+        <thead>
+            <tr style="background:rgba(233,69,96,0.05);">
+                <th style="padding:10px; text-align:left;">Movie</th>
+                <th style="padding:10px; text-align:left;">Theater</th>
+                <th style="padding:10px; text-align:left;">Date</th>
+                <th style="padding:10px; text-align:left;">Time</th>
+                <th style="padding:10px; text-align:center;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in showtimes %}
+            <tr style="border-bottom:1px solid rgba(255,255,255,0.05);">
+                <td style="padding:10px;">{{ s.movie.title }}</td>
+                <td style="padding:10px;">{{ s.theater.name }}</td>
+                <td style="padding:10px;">{{ s.show_date.strftime('%d %b %Y') if s.show_date else '' }}</td>
+                <td style="padding:10px;">{{ s.show_time.strftime('%I:%M %p') if s.show_time else '' }}</td>
+                <td style="padding:10px; text-align:center;">
+                    <a href="{{ url_for('edit_showtime', showtime_id=s.id) }}" class="btn btn-warning" style="margin-right:6px;">Edit</a>
+                    <form method="POST" action="{{ url_for('delete_showtime', showtime_id=s.id) }}" style="display:inline-block;" onsubmit="return confirm('Delete this showtime?');">
+                        <button class="btn btn-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No showtimes created. <a href="{{ url_for('add_showtime') }}">Add one</a>.</p>
+    {% endif %}
+</div>
+{% endblock %}

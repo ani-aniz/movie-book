@@ -1,0 +1,126 @@
+{% extends "layout.html" %}
+{% block title %}My Bookings{% endblock %}
+{% block content %}
+<div class="container">
+    <h2>Your Bookings</h2>
+
+    <div class="layout-toggle">
+        <!-- <label class="btn btn-secondary" data-layout="list">Simple List</label> -->
+        <label class="btn btn-secondary" data-layout="table">Table</label>
+        <label class="btn btn-secondary" data-layout="card">Card View</label>
+        <label class="btn btn-secondary" data-layout="compact">Compact (QR)</label>
+    </div>
+
+    {% if bookings_with_qr|length == 0 %}
+        <p>No bookings yet.</p>
+    {% else %}
+
+    <!-- Simple List -->
+    <!-- <div id="layout-list" class="bookings-layout">
+        <ul>
+        {% for item in bookings_with_qr %}
+            {% set b = item.booking %}
+            <li>
+                <strong>{{ b.showtime.movie.title }}</strong>
+                on {{ b.showtime.show_date.strftime('%d %b %Y') }} at {{ b.showtime.show_time.strftime('%I:%M %p') }}
+                - Seats: {{ b.seats }}
+                - <a class="btn btn-primary" href="{{ url_for('booking_detail', booking_id=b.id) }}">View</a>
+            </li>
+        {% endfor %}
+        </ul>
+    </div> -->
+
+    <!-- Table -->
+    <div id="layout-table" class="bookings-layout" style="display:none;">
+        <table class="booking-table">
+            <thead>
+                <tr><th>Movie</th><th>Date / Time</th><th>Seats</th><th>Amount</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+            {% for item in bookings_with_qr %}
+                {% set b = item.booking %}
+                <tr>
+                    <td>{{ b.showtime.movie.title }}</td>
+                    <td>{{ b.showtime.show_date.strftime('%d %b %Y') }}<br>{{ b.showtime.show_time.strftime('%I:%M %p') }}</td>
+                    <td>{{ b.seats }}</td>
+                    <td>{{ '%.2f'|format(b.total_amount or 0) }}</td>
+                    <td><a class="btn btn-primary" href="{{ url_for('booking_detail', booking_id=b.id) }}">View</a></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Card View -->
+    <div id="layout-card" class="bookings-layout" style="display:none;">
+        <div class="cards-grid">
+        {% for item in bookings_with_qr %}
+            {% set b = item.booking %}
+            <div class="booking-card">
+                <div class="card-left">
+                    <div class="movie-title">{{ b.showtime.movie.title }}</div>
+                    <div class="movie-info">{{ b.showtime.show_date.strftime('%d %b %Y') }} at {{ b.showtime.show_time.strftime('%I:%M %p') }}</div>
+                    <div class="movie-info">Seats: {{ b.seats }}</div>
+                </div>
+                <div class="card-right">
+                    {% if item.qr_img_b64 %}
+                        <img class="qr-thumb" src="data:image/png;base64,{{ item.qr_img_b64 }}" alt="QR">
+                    {% else %}
+                        <a class="btn btn-primary" href="{{ url_for('booking_detail', booking_id=b.id) }}">View</a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+        </div>
+    </div>
+
+    <!-- Compact with QR thumbnails -->
+    <div id="layout-compact" class="bookings-layout" style="display:none;">
+        <ul class="compact-list">
+        {% for item in bookings_with_qr %}
+            {% set b = item.booking %}
+            <li>
+                <div class="compact-left">
+                    <div class="compact-title">{{ b.showtime.movie.title }}</div>
+                    <div class="compact-sub">{{ b.showtime.show_date.strftime('%d %b %Y') }} • {{ b.showtime.show_time.strftime('%I:%M %p') }}</div>
+                </div>
+                <div class="compact-right">
+                    {% if item.qr_img_b64 %}
+                        <img class="qr-small" src="data:image/png;base64,{{ item.qr_img_b64 }}" alt="QR">
+                    {% else %}
+                        <a class="btn btn-primary" href="{{ url_for('booking_detail', booking_id=b.id) }}">View</a>
+                    {% endif %}
+                </div>
+            </li>
+        {% endfor %}
+        </ul>
+    </div>
+
+    {% endif %}
+
+</div>
+
+<script>
+// Layout toggle logic
+document.addEventListener('DOMContentLoaded', function(){
+    const buttons = document.querySelectorAll('.layout-toggle .btn');
+    const layouts = document.querySelectorAll('.bookings-layout');
+    function showLayout(name){
+        layouts.forEach(el => el.style.display = 'none');
+        const target = document.getElementById('layout-' + name);
+        if(target) target.style.display = '';
+        localStorage.setItem('bookings_layout', name);
+    }
+    buttons.forEach(btn => btn.addEventListener('click', ()=>{
+        buttons.forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        showLayout(btn.dataset.layout);
+    }));
+    const saved = localStorage.getItem('bookings_layout') || 'compact';
+    const activeBtn = Array.from(buttons).find(b=>b.dataset.layout===saved) || buttons[0];
+    if(activeBtn) activeBtn.classList.add('active');
+    showLayout(saved);
+});
+</script>
+
+{% endblock %}

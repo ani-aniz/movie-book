@@ -1,0 +1,207 @@
+{% extends "layout.html" %}
+{% block title %}Showtimes{% endblock %}
+{% block content %}
+<style>
+    .date-slider-container {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 20px 0;
+        padding: 0 10px;
+    }
+
+    .date-slider-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+        transition: all 0.3s ease;
+    }
+
+    .date-slider-btn:hover {
+        transform: scale(1.1);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+
+    .date-carousel {
+        display: flex;
+        gap: 10px;
+        overflow-x: auto;
+        scroll-behavior: smooth;
+        flex: 1;
+        padding: 5px 0;
+    }
+
+    .date-carousel::-webkit-scrollbar {
+        height: 6px;
+    }
+
+    .date-carousel::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
+
+    .date-carousel::-webkit-scrollbar-thumb {
+        background: #667eea;
+        border-radius: 10px;
+    }
+
+    .date-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 18px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        cursor: pointer;
+        white-space: nowrap;
+        min-width: 75px;
+        transition: all 0.3s ease;
+        background: white;
+        text-decoration: none;
+        color: #333;
+    }
+
+    .date-item:hover {
+        border-color: #667eea;
+        background: #f5f5f5;
+    }
+
+    .date-item.active {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-color: #667eea;
+        color: white;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .date-day {
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        opacity: 0.8;
+    }
+
+    .date-num {
+        font-size: 18px;
+        font-weight: 700;
+        margin: 2px 0;
+    }
+
+    .date-month {
+        font-size: 11px;
+        opacity: 0.8;
+    }
+</style>
+<div class="container" style="max-width:1000px; margin:40px auto;">
+    {% if not selected_theater %}
+        <h2>Select Theater</h2>
+        <div class="theaters-grid">
+            {% for t in theaters %}
+                <a href="{{ url_for('public_showtimes') }}?theater_id={{ t.id }}" class="theater-card">
+                    <div class="theater-name">{{ t.name }}</div>
+                    <div class="theater-seats">{{ t.total_seats or '---' }} seats</div>
+                </a>
+            {% endfor %}
+            {% if theaters|length == 0 %}
+                <p>No theaters defined yet.</p>
+            {% endif %}
+        </div>
+    {% else %}
+        <div class="theater-header">
+            <h2>Showtimes - {{ selected_theater.name }}</h2>
+            {% if date_list %}
+                <div class="date-slider-container">
+                    <button id="scroll-left" class="date-slider-btn">&#8249;</button>
+                    <div class="date-carousel" id="dateCarousel">
+                        {% for d in date_list %}
+                            <a href="?theater_id={{ selected_theater.id }}&date={{ d.isoformat() }}" class="date-item{% if d==selected_date %} active{% endif %}">
+                                <div class="date-day">{{ d.strftime('%a') }}</div>
+                                <div class="date-num">{{ d.strftime('%d') }}</div>
+                                <div class="date-month">{{ d.strftime('%b') }}</div>
+                            </a>
+                        {% endfor %}
+                    </div>
+                    <button id="scroll-right" class="date-slider-btn">&#8250;</button>
+                </div>
+            {% endif %}
+        </div>
+        {% if showtimes_by_movie %}
+            {% for movie, date_map in showtimes_by_movie.items() %}
+                <div class="movie-block">
+                    <div class="movie-header">
+                        <img class="movie-thumb" src="{{ movie.poster or 'https://placehold.co/80x120/111827/ff3b5c?text=' + movie.title }}" alt="{{ movie.title }}">
+                        <h4>{{ movie.title }}</h4>
+                    </div>
+                    {% for d in date_list %}
+                        {% set slots = date_map.get(d, []) %}
+                        {% if slots %}
+                            <div class="date-subheader">{{ d.strftime('%d %b %Y') }}</div>
+                            <div class="showtimes-grid">
+                                {% for s in slots %}
+                                    <a href="{{ url_for('book_ticket', showtime_id=s.id) }}" class="showtime-chip">
+                                        <span class="time">{{ s.show_time.strftime('%I:%M %p') }}</span>
+                                    </a>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>No showtimes scheduled for {{ selected_date.strftime('%d %b %Y') }}.</p>
+        {% endif %}
+        <a href="{{ url_for('public_showtimes') }}" class="btn btn-secondary" style="margin-top:20px;">Choose another theater</a>
+    {% endif %}
+</div>
+
+<script>
+    // Date slider carousel functionality
+    const carousel = document.getElementById('dateCarousel');
+    const scrollLeftBtn = document.getElementById('scroll-left');
+    const scrollRightBtn = document.getElementById('scroll-right');
+
+    if (scrollLeftBtn && carousel) {
+        scrollLeftBtn.addEventListener('click', () => {
+            carousel.scrollBy({ left: -250, behavior: 'smooth' });
+        });
+    }
+
+    if (scrollRightBtn && carousel) {
+        scrollRightBtn.addEventListener('click', () => {
+            carousel.scrollBy({ left: 250, behavior: 'smooth' });
+        });
+    }
+
+    // Update button visibility on scroll
+    function updateButtonVisibility() {
+        if (!carousel) return;
+        scrollLeftBtn.style.opacity = carousel.scrollLeft > 0 ? '1' : '0.5';
+        scrollRightBtn.style.opacity = 
+            carousel.scrollLeft < carousel.scrollWidth - carousel.clientWidth 
+            ? '1' : '0.5';
+    }
+
+    if (carousel) {
+        carousel.addEventListener('scroll', updateButtonVisibility);
+        updateButtonVisibility();
+    }
+
+    // Date item click handler - navigate to selected date
+    const dateItems = document.querySelectorAll('.date-item');
+    dateItems.forEach(item => {
+        item.addEventListener('click', function(e) {
+            // Allow natural link behavior
+            window.location.href = this.href;
+        });
+    });
+</script>
+{% endblock %}

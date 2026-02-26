@@ -1,0 +1,71 @@
+{% extends "layout.html" %}
+{% block title %}Payment{% endblock %}
+{% block content %}
+<div class="container" style="max-width:640px; margin:40px auto;">
+    <h2>Payment for {{ booking.showtime.movie.title }}</h2>
+    <p>{{ booking.showtime.show_date.strftime('%d %b %Y') }} • {{ booking.showtime.show_time.strftime('%I:%M %p') }}</p>
+    <p>Seats: {{ booking.seats }} — Amount: ₹{{ "%.2f"|format(booking.total_amount or 0) }}</p>
+
+    <div class="form-container">
+        <p>Select a payment method:</p>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <form method="POST" style="margin:0;">
+                <input type="hidden" name="name" value="Mock User">
+                <input type="hidden" name="card" value="4999 1111 1111 1111">
+                <button class="btn btn-primary" type="submit">Pay with Card (Mock)</button>
+            </form>
+
+            <button id="razorpayBtn" class="btn btn-secondary">Pay with Razorpay</button>
+
+            <button id="paypalBtn" class="btn btn-secondary">Pay with PayPal</button>
+        </div>
+        <div style="margin-top:12px; color:#cbd5e1;">Note: Razorpay/PayPal will work only if API keys are configured in `config.py` (or environment).</div>
+    </div>
+
+    <script>
+    // Mock form submits to this page (POST) will simulate card payment
+    document.querySelectorAll('form[method="POST"]').forEach(f=>{
+        f.addEventListener('submit', function(e){
+            // let the server handle mock payment by POST to same route
+        });
+    });
+
+    // Razorpay integration (creates order on server then opens checkout)
+    const razorpayBtn = document.getElementById('razorpayBtn');
+    if(razorpayBtn){
+        razorpayBtn.addEventListener('click', async ()=>{
+            const resp = await fetch('{{ url_for('create_razorpay_order', booking_id=booking.id) }}', {method:'POST'});
+            const data = await resp.json();
+            if(data.error){ alert('Razorpay: '+data.error); return; }
+            const options = {
+                key: data.key_id || '{{ config.RAZORPAY_KEY_ID or "" }}',
+                amount: data.amount,
+                currency: data.currency,
+                name: '{{ booking.showtime.movie.title }}',
+                order_id: data.id,
+                handler: function (response){
+                    // on success, redirect to capture (we just mark confirmed on server after payment)
+                    fetch('{{ url_for('pay', booking_id=booking.id) }}', {method:'POST'}).then(()=>window.location = '{{ url_for('booking_detail', booking_id=booking.id) }}');
+                }
+            };
+            const rzp = new Razorpay(options);
+            rzp.open();
+        });
+    }
+
+    // PayPal integration: create order server-side and redirect approval
+    const paypalBtn = document.getElementById('paypalBtn');
+    if(paypalBtn){
+        paypalBtn.addEventListener('click', async ()=>{
+            const resp = await fetch('{{ url_for('create_paypal_order', booking_id=booking.id) }}', {method:'POST'});
+            const data = await resp.json();
+            if(data.error){ alert('PayPal: '+data.error); return; }
+            // find approve link
+            const link = (data.links||[]).find(l=>l.rel==='approve');
+            if(link) window.location = link.href + '&booking_id={{ booking.id }}';
+            else alert('PayPal approval link not returned');
+        });
+    }
+    </script>
+</div>
+{% endblock %}
